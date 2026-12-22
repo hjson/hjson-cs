@@ -373,4 +373,23 @@ public class EdgeCaseTests
         string value = config["value"];
         Assert.Equal("hello\nworld", value);
     }
+
+    [Theory]
+    [InlineData(Stringify.Plain)]
+    [InlineData(Stringify.Hjson)]
+    public void Save_ControlCharactersInNamesAndValues_AreEscaped(Stringify mode)
+    {
+        for (char control = '\0'; control < ' '; control++)
+        {
+            if (control is '\t' or '\n' or '\r' or '\f' or '\b') continue;
+            string name = $"x{control}";
+            var value = new JsonObject { { name, control.ToString() } };
+            string output = value.ToString(mode);
+
+            Assert.Contains($"\\u{(int)control:x4}", output);
+            Assert.DoesNotContain(control, output);
+            JsonValue parsed = mode == Stringify.Plain ? JsonValue.Parse(output) : HjsonValue.Parse(output);
+            Assert.Equal(control.ToString(), (string)parsed[name]);
+        }
+    }
 }

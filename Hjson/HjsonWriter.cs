@@ -14,7 +14,7 @@ internal class HjsonWriter
     readonly bool writeWsc;
     readonly bool emitRootBraces;
     readonly IEnumerable<IHjsonDsfProvider> dsfProviders = [];
-    static readonly Regex needsEscapeName = new(@"[,\{\[\}\]\s:#""']|\/\/|\/\*|'''");
+    static readonly Regex needsEscapeName = new(@"[,\{\[\}\]\s\x00-\x1f:#""']|\/\/|\/\*|'''");
 
     public HjsonWriter(HjsonOptions options)
     {
@@ -254,9 +254,9 @@ internal class HjsonWriter
         return ch == ',' || ch == '}' || ch == ']' || ch == '#' || ch == '/' && (text.Length > p + 1 && (text[p + 1] == '/' || text[p + 1] == '*'));
     }
 
-    static bool needsQuotes(char c) => c is '\t' or '\f' or '\b' or '\n' or '\r';
+    static bool needsQuotes(char c) => c < ' ';
 
     static bool needsEscape(char c) => c is '\"' or '\\' || needsQuotes(c);
 
-    static bool needsEscapeML(char c) => c is '\f' or '\b';
+    static bool needsEscapeML(char c) => c < ' ' && c is not '\t' and not '\n' and not '\r';
 }

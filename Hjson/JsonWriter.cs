@@ -121,6 +121,7 @@ internal class JsonWriter(bool format)
         '\f' => "\\f",
         '\b' => "\\b",
         '\\' => "\\\\",
+        _ when c < ' ' => $"\\u{(int)c:x4}",
         _ => null,
     };
 }
